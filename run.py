@@ -56,7 +56,7 @@ for blur_sigma in GAUSSIAN_BLUR_SIGMA:
                 if os.path.exists(results_file) and os.path.exists(checkpoint_file):
                     checkpoint = torch.load(os.path.join(folder_path, "model_checkpoint.pth"), weights_only=True)
                     start_epoch = checkpoint['epoch'] + 1
-                    if start_epoch >= EPOCHS:  
+                    if start_epoch > EPOCHS:  
                         print(f"Skipping model B:{blur_sigma} K:({kernel_size_1},{kernel_size_2},{kernel_size_3})")
                         skip_model = True
                     else:
@@ -119,6 +119,7 @@ for blur_sigma in GAUSSIAN_BLUR_SIGMA:
                                 for batch in tqdm(val_loader, desc="Validating"):
                                     inputs, labels = batch
                                     inputs, labels = inputs.to(device), labels.to(device)
+                                    labels = labels.squeeze(1)
                                     outputs = model(inputs)
                                     _, predicted = torch.max(outputs.data, 1)
                                     val_accuracy += (predicted == labels).sum().item()
@@ -126,6 +127,7 @@ for blur_sigma in GAUSSIAN_BLUR_SIGMA:
                                 for batch in val_loader:
                                     inputs, labels = batch
                                     inputs, labels = inputs.to(device), labels.to(device)
+                                    labels = labels.squeeze(1)
                                     outputs = model(inputs)
                                     _, predicted = torch.max(outputs.data, 1)
                                     val_accuracy += (predicted == labels).sum().item()
@@ -137,6 +139,7 @@ for blur_sigma in GAUSSIAN_BLUR_SIGMA:
                                 for batch in tqdm(test_loader, desc="Testing"):
                                     inputs, labels = batch
                                     inputs, labels = inputs.to(device), labels.to(device)
+                                    labels = labels.squeeze(1)
                                     outputs = model(inputs)
                                     _, predicted = torch.max(outputs.data, 1)
                                     test_accuracy += (predicted == labels).sum().item()
@@ -144,6 +147,7 @@ for blur_sigma in GAUSSIAN_BLUR_SIGMA:
                                 for batch in test_loader:
                                     inputs, labels = batch
                                     inputs, labels = inputs.to(device), labels.to(device)
+                                    labels = labels.squeeze(1)
                                     outputs = model(inputs)
                                     _, predicted = torch.max(outputs.data, 1)
                                     test_accuracy += (predicted == labels).sum().item()
